@@ -1,9 +1,9 @@
 name: Deploy to VPS
 
+# Faqat qo'lda ishga tushadi: Actions > Deploy to VPS > Run workflow.
+# Undan oldin serverdagi /ci_cd/.env to'ldirilgan bo'lishi kerak (namuna: .env.example).
 on:
-  push:
-    branches:
-      - main
+  workflow_dispatch:
 
 jobs:
   deploy:
@@ -43,7 +43,9 @@ jobs:
 
             # Navigate to the application directory and set the environment variable for the port
             cd $APP_DIR
-            echo 'PORT=${PORT}' > .env
+            touch .env
+            sed -i '/^PORT=/d' .env
+            echo 'PORT=${PORT}' >> .env
 
             # Install dependencies and build the application
             npm install
