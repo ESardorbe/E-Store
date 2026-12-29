@@ -1,16 +1,17 @@
 import { Injectable } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import * as nodemailer from "nodemailer";
 
 @Injectable()
 export class MailService {
   private transporter;
 
-  constructor() {
+  constructor(private config: ConfigService) {
     this.transporter = nodemailer.createTransport({
       service: "gmail",
       auth: {
-        user: 'texnosardor@gmail.com',
-        pass: 'pvyr rqtp mhrz ysna',
+        user: config.getOrThrow<string>("MAIL_USER"),
+        pass: config.getOrThrow<string>("MAIL_PASS"),
       },
     });
   }
@@ -18,7 +19,7 @@ export class MailService {
   // Tasdiqlash kodi yuborish
   async sendVerificationCode(email: string, verifyCode: string) {
     const message = {
-      from: 'texnosardor@gmail.com',
+      from: this.config.getOrThrow<string>("MAIL_FROM"),
       to: email,
       subject: "Email tasdiqlash kodi",
       text: `Sizning tasdiqlash kodingiz: ${verifyCode}`,
@@ -30,7 +31,7 @@ export class MailService {
   // Parolni tiklash kodi yuborish
   async sendResetPasswordCode(email: string, resetCode: string) {
     const message = {
-      from: process.env.MAIL_FROM,
+      from: this.config.getOrThrow<string>("MAIL_FROM"),
       to: email,
       subject: "Parolni tiklash kodi",
       text: `Sizning parolni tiklash kodingiz: ${resetCode}`,

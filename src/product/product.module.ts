@@ -12,7 +12,6 @@ import { Review, ReviewSchema } from "./schema/review.schema";
 import { Order, OrderSchema } from "./schema/order.schema";
 import { UserOrder, UserOrderSchema } from "./schema/user-order.schema";
 import { Category, CategorySchema } from "../category/schema/category.schema"
-import { JwtModule } from "@nestjs/jwt";
 import { PaymentModule } from "../payment/payment.module";
 import { PaymentService } from "src/payment/payment.service";
 
@@ -26,10 +25,6 @@ import { PaymentService } from "src/payment/payment.service";
       { name: Order.name, schema: OrderSchema },
       { name: UserOrder.name, schema: UserOrderSchema },
     ]),
-    JwtModule.register({
-      secret: process.env.JWT_SECRET_KEY,
-      signOptions: { expiresIn: "60s" },
-    }),
     PaymentModule,
   ],
   controllers: [ProductController, ReviewController, OrderController],
