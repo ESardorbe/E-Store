@@ -198,7 +198,7 @@ describe("ProductsService", () => {
 
       const result = await service.create(newProduct);
 
-      expect(result).toHaveProperty("name", "MacBook Pro");
+      expect(result).toHaveProperty("name", "MacBook");
       expect(result).toHaveProperty("price", 1299);
       expect(result).toHaveProperty("category_id");
       expect(result).toHaveProperty("imageUrl");

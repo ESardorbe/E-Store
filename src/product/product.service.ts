@@ -5,7 +5,7 @@ import {
   BadRequestException,
 } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
-import { Model, Types, Schema } from "mongoose";
+import { Model, Types } from "mongoose";
 import { Product, ProductDocument } from "./schema/product.schema";
 import { User, UserDocument } from "../auth/schemas/user.schema";
 import { Review, ReviewDocument } from "./schema/review.schema";
@@ -15,6 +15,7 @@ import { FilterProductDto, SortOrder } from "./dto/filter-product.dto";
 import type { AddToCartDto } from "./dto/add-to-cart.dto";
 import type { CreateOrderDto } from "./dto/create-order.dto";
 import type { AddProductImagesDto } from "./dto/add-product-images.dto";
+import { escapeRegex } from "../common/escape-regex";
 
 @Injectable()
 export class ProductsService {
@@ -34,8 +35,7 @@ export class ProductsService {
       );
     }
 
-    const product = new this.productModel(createProductDto);
-    return product.save();
+    return this.productModel.create(createProductDto);
   }
 
   async findAll(
@@ -57,10 +57,11 @@ export class ProductsService {
     }
 
     if (search) {
+      const pattern = { $regex: escapeRegex(search), $options: "i" };
       query.$or = [
-        { name: { $regex: search, $options: "i" } },
-        { details: { $regex: search, $options: "i" } },
-        { colour: { $regex: search, $options: "i" } },
+        { name: pattern },
+        { details: pattern },
+        { colour: pattern },
       ];
     }
 
@@ -104,7 +105,7 @@ export class ProductsService {
     const productsWithRatings = await Promise.all(
       products.map(async (product) => {
         const { averageRating, reviewCount } = await this.getProductRating(
-          (product._id as Types.ObjectId).toString()
+          product._id.toString()
         );
         return {
           ...product.toObject(),
@@ -248,14 +249,14 @@ export class ProductsService {
     const productObjectId = new Types.ObjectId(productId);
     if (
       user.likedProducts.some((id) =>
-        (id as unknown as Types.ObjectId).equals(productObjectId)
+        id.equals(productObjectId)
       )
     ) {
       throw new BadRequestException("Product already liked");
     }
 
     user.likedProducts.push(
-      productObjectId as unknown as Schema.Types.ObjectId
+      productObjectId
     );
     await user.save();
 
@@ -279,14 +280,14 @@ export class ProductsService {
     const productObjectId = new Types.ObjectId(productId);
     if (
       !user.likedProducts.some((id) =>
-        (id as unknown as Types.ObjectId).equals(productObjectId)
+        id.equals(productObjectId)
       )
     ) {
       throw new BadRequestException("Product not liked");
     }
 
     user.likedProducts = user.likedProducts.filter(
-      (id) => !(id as unknown as Types.ObjectId).equals(productObjectId)
+      (id) => !id.equals(productObjectId)
     );
     await user.save();
 
@@ -323,14 +324,14 @@ export class ProductsService {
 
     const productObjectId = new Types.ObjectId(addToCartDto.productId);
     const existingItem = user.cart.find((item) =>
-      (item.productId as unknown as Types.ObjectId).equals(productObjectId)
+      item.productId.equals(productObjectId)
     );
 
     if (existingItem) {
       existingItem.quantity += addToCartDto.quantity;
     } else {
       user.cart.push({
-        productId: productObjectId as unknown as Schema.Types.ObjectId,
+        productId: productObjectId,
         quantity: addToCartDto.quantity,
         addedAt: new Date(),
       });
@@ -349,12 +350,13 @@ export class ProductsService {
       throw new NotFoundException("User not found");
     }
 
-    const cartItems = user.cart.map((item) => {
+    // Do'kondan o'chirilgan mahsulot populate'dan keyin null bo'ladi
+    const cartItems = user.cart.filter((item) => item.productId).map((item) => {
       const product = item.productId as unknown as ProductDocument;
       return {
         product: {
           ...product.toObject(),
-          _id: (product._id as unknown as Types.ObjectId).toString(),
+          _id: product._id.toString(),
         },
         quantity: item.quantity,
         addedAt: item.addedAt,
@@ -376,7 +378,7 @@ export class ProductsService {
 
     const productObjectId = new Types.ObjectId(productId);
     const cartItem = user.cart.find((item) =>
-      (item.productId as unknown as Types.ObjectId).equals(productObjectId)
+      item.productId.equals(productObjectId)
     );
     if (!cartItem) {
       throw new NotFoundException("Product not found in cart");
@@ -400,7 +402,7 @@ export class ProductsService {
     const productObjectId = new Types.ObjectId(productId);
     user.cart = user.cart.filter(
       (item) =>
-        !(item.productId as unknown as Types.ObjectId).equals(productObjectId)
+        !item.productId.equals(productObjectId)
     );
     await user.save();
 
@@ -408,7 +410,9 @@ export class ProductsService {
   }
 
   async clearCart(userId: string): Promise<{ message: string }> {
-    const user = await this.userModel.findByIdAndDelete(userId).exec();
+    const user = await this.userModel
+      .findByIdAndUpdate(userId, { $set: { cart: [] } })
+      .exec();
     if (!user) {
       throw new NotFoundException("User not found");
     }
@@ -436,8 +440,8 @@ export class ProductsService {
       const product = item.productId as unknown as ProductDocument;
       return {
         productId: new Types.ObjectId(
-          (product._id as unknown as Types.ObjectId).toString()
-        ) as unknown as Schema.Types.ObjectId,
+          product._id.toString()
+        ),
         quantity: item.quantity,
         price: product.newPrice || product.price || 0,
       };

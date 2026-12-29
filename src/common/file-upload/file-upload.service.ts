@@ -4,6 +4,14 @@ import * as path from "path"
 import * as fs from "fs"
 import * as crypto from "crypto"
 
+// Kengaytma fayl nomidan olinmaydi: rasm deb yuborilgan .html shu saytda ochilib ketmasin
+const EXTENSIONS: Record<string, string> = {
+  "image/jpeg": ".jpg",
+  "image/png": ".png",
+  "image/gif": ".gif",
+  "image/webp": ".webp",
+}
+
 @Injectable()
 export class FileUploadService {
   private readonly uploadDir: string
@@ -23,8 +31,8 @@ export class FileUploadService {
       throw new BadRequestException("File is required")
     }
 
-    const allowedMimeTypes = ["image/jpeg", "image/png", "image/gif", "image/webp"]
-    if (!allowedMimeTypes.includes(file.mimetype)) {
+    const fileExtension = EXTENSIONS[file.mimetype]
+    if (!fileExtension) {
       throw new BadRequestException("Only image files are allowed")
     }
 
@@ -33,7 +41,6 @@ export class FileUploadService {
       throw new BadRequestException("File size exceeds the limit (5MB)")
     }
 
-    const fileExtension = path.extname(file.originalname)
     const randomName = crypto.randomBytes(16).toString("hex")
     const fileName = `${randomName}${fileExtension}`
 

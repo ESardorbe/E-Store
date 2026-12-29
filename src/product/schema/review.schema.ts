@@ -1,15 +1,15 @@
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose"
-import { type Document, Schema as MongooseSchema } from "mongoose"
+import { type Document, Schema as MongooseSchema, Types } from "mongoose"
 
 export type ReviewDocument = Review & Document
 
 @Schema({ timestamps: true })
 export class Review {
   @Prop({ type: MongooseSchema.Types.ObjectId, ref: "User", required: true })
-  userId: MongooseSchema.Types.ObjectId
+  userId: Types.ObjectId
 
   @Prop({ type: MongooseSchema.Types.ObjectId, ref: "Product", required: true })
-  productId: MongooseSchema.Types.ObjectId
+  productId: Types.ObjectId
 
   @Prop({ required: true, min: 1, max: 5 })
   rating: number

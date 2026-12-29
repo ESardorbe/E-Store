@@ -44,7 +44,9 @@ export class OrderService {
 
     const cartWithProducts = await Promise.all(
       user.cart.map(async (item) => {
-        const product = await this.productModel.findById(item.productId);
+        const product = await this.productModel
+          .findById(item.productId)
+          .exec();
         if (!product) {
           throw new NotFoundException(
             `Product with ID ${item.productId} not found`
@@ -78,7 +80,7 @@ export class OrderService {
       throw new BadRequestException(`Payment failed: ${paymentResult.message}`);
     }
 
-    const newOrder = new this.orderModel({
+    const savedOrder = await this.orderModel.create({
       userId: new Types.ObjectId(userId),
       products: cartWithProducts,
       totalAmount,
@@ -96,15 +98,11 @@ export class OrderService {
       updatedAt: new Date(),
     });
 
-    const savedOrder = await newOrder.save();
-
-    const userOrder = new this.userOrderModel({
+    await this.userOrderModel.create({
       userId: new Types.ObjectId(userId),
       orderId: savedOrder._id,
       isArchived: false,
     });
-
-    await userOrder.save();
 
     await this.userModel.findByIdAndUpdate(
       userId,

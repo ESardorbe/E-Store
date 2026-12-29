@@ -70,18 +70,6 @@ export class ProductController {
     return this.productsService.update(id, updateProductDto);
   }
 
-  @Delete(":id")
-  @UseGuards(AccessTokenGuard, AdminGuard)
-  @Roles(Role.Admin)
-  @ApiBearerAuth()
-  @ApiOperation({ summary: "Delete a product (Admin only)" })
-  @ApiParam({ name: "id", description: "Product ID" })
-  @ApiResponse({ status: 200, description: "Product deleted successfully" })
-  @ApiResponse({ status: 404, description: "Product not found" })
-  async remove(@Param("id") id: string): Promise<void> {
-    return this.productsService.remove(id);
-  }
-
   // PRODUCT IMAGES (ADMIN ONLY)
   @Post(":id/images")
   @UseGuards(AccessTokenGuard, AdminGuard)
@@ -334,5 +322,18 @@ export class ProductController {
     @GetCurrentUserId() userId: string
   ): Promise<any> {
     return this.productsService.getOrderDetails(userId, orderId);
+  }
+
+  // Eng oxirida turadi: aks holda DELETE /products/cart ham ":id" deb olinadi
+  @Delete(":id")
+  @UseGuards(AccessTokenGuard, AdminGuard)
+  @Roles(Role.Admin)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: "Delete a product (Admin only)" })
+  @ApiParam({ name: "id", description: "Product ID" })
+  @ApiResponse({ status: 200, description: "Product deleted successfully" })
+  @ApiResponse({ status: 404, description: "Product not found" })
+  async remove(@Param("id") id: string): Promise<void> {
+    return this.productsService.remove(id);
   }
 }

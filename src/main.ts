@@ -1,7 +1,7 @@
 import { NestFactory } from "@nestjs/core"
 import { AppModule } from "./app.module"
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger"
-import { ValidationPipe } from "@nestjs/common"
+import { createValidationPipe } from "./common/validation-pipe"
 import { join } from "path"
 import * as express from "express"
 
@@ -12,16 +12,7 @@ async function bootstrap() {
 
   app.use("/uploads", express.static(join(__dirname, "..", "uploads")))
 
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      transform: true,
-      forbidNonWhitelisted: true,
-      transformOptions: {
-        enableImplicitConversion: true,
-      },
-    }),
-  )
+  app.useGlobalPipes(createValidationPipe())
 
   // Swagger 
   const config = new DocumentBuilder()
@@ -51,7 +42,5 @@ async function bootstrap() {
     console.log(`Swagger documentation available at http://localhost:${PORT}/api`)
   })
 
-  console.log("Hello World!");
-  
 }
 bootstrap()
