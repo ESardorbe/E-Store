@@ -1,15 +1,15 @@
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose"
-import { type Document, Schema as MongooseSchema } from "mongoose"
+import { type Document, Schema as MongooseSchema, Types } from "mongoose"
 
 export type UserOrderDocument = UserOrder & Document
 
 @Schema({ timestamps: true })
 export class UserOrder {
   @Prop({ type: MongooseSchema.Types.ObjectId, ref: "User", required: true })
-  userId: MongooseSchema.Types.ObjectId
+  userId: Types.ObjectId
 
   @Prop({ type: MongooseSchema.Types.ObjectId, ref: "Order", required: true })
-  orderId: MongooseSchema.Types.ObjectId
+  orderId: Types.ObjectId
 
   @Prop({ default: false })
   isArchived: boolean

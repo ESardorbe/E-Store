@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose"
-import { type Document, Schema as MongooseSchema } from "mongoose"
+import { type Document, Schema as MongooseSchema, Types } from "mongoose"
 
 export type ProductDocument = Product & Document
 
@@ -9,7 +9,7 @@ export class Product {
   name: string
 
   @Prop({ type: MongooseSchema.Types.ObjectId, ref: "Category", required: true })
-  category_id: MongooseSchema.Types.ObjectId
+  category_id: Types.ObjectId
 
   @Prop({ required: true, trim: true })
   imageUrl?: string

@@ -13,7 +13,6 @@ import { Order, OrderSchema } from "./schema/order.schema";
 import { UserOrder, UserOrderSchema } from "./schema/user-order.schema";
 import { Category, CategorySchema } from "../category/schema/category.schema"
 import { PaymentModule } from "../payment/payment.module";
-import { PaymentService } from "src/payment/payment.service";
 
 @Module({
   imports: [

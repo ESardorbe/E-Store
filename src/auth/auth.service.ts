@@ -154,7 +154,7 @@ export class AuthService {
     }
 
     if (user.verifyCodeExpiresAt && new Date() > user.verifyCodeExpiresAt) {
-      throw new Error("Kod muddati o‘tdi!");
+      throw new HttpException("Kod muddati o‘tdi!", HttpStatus.BAD_REQUEST);
     }
 
     const hashedPassword = await bcrypt.hash(newPassword, 10);
@@ -230,7 +230,7 @@ export class AuthService {
   generateTokens(user: UserDocument) {
     const payload: JwtPayload = {
       email: user.email,
-      sub: user._id as JwtPayload["sub"],
+      sub: String(user._id),
       role: user.role,
       isVerify: user.isVerify,
     };

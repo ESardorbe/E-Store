@@ -1,9 +1,20 @@
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose"
-import { type Document, Schema as MongooseSchema } from "mongoose"
+import { type Document, Schema as MongooseSchema, Types } from "mongoose"
 
 export type UserDocument = User & Document
 
-@Schema({ timestamps: true })
+// Javobga hech qachon chiqmaydigan maydonlar
+const SECRET_FIELDS = ["password", "verifyCode", "verifyCodeExpiresAt", "accessToken", "refreshToken"]
+
+@Schema({
+  timestamps: true,
+  toJSON: {
+    transform: (_doc, ret: Record<string, unknown>) => {
+      for (const field of SECRET_FIELDS) delete ret[field]
+      return ret
+    },
+  },
+})
 export class User {
   // Foydalanuvchi ismi (majburiy)
   @Prop({ required: true, trim: true })
@@ -61,7 +72,7 @@ export class User {
 
   // Yoqtirgan mahsulotlar
   @Prop({ type: [{ type: MongooseSchema.Types.ObjectId, ref: "Product" }], default: [] })
-  likedProducts: MongooseSchema.Types.ObjectId[]
+  likedProducts: Types.ObjectId[]
 
   // Savatcha
   @Prop({
@@ -75,7 +86,7 @@ export class User {
     default: [],
   })
   cart: {
-    productId: MongooseSchema.Types.ObjectId
+    productId: Types.ObjectId
     quantity: number
     addedAt: Date
   }[]
@@ -100,7 +111,7 @@ export class User {
   })
   orders: {
     products: {
-      productId: MongooseSchema.Types.ObjectId
+      productId: Types.ObjectId
       quantity: number
       price: number
     }[]

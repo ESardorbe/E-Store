@@ -15,6 +15,8 @@ import { CreateReviewDto } from "./dto/create-review.dto";
 import { UpdateReviewDto } from "./dto/update-review.dto";
 import { AccessTokenGuard } from "../auth/guards/access-token.guard";
 import { AdminGuard } from "../auth/guards/admin.guard";
+import { Roles } from "../auth/decorator/roles.decorator";
+import { Role } from "../auth/enums/role.enum";
 import { GetCurrentUserId } from "../auth/decorator/get-current-user-id.decorator";
 import {
   ApiTags,
@@ -116,6 +118,7 @@ export class ReviewController {
 
   @Delete("admin/:id")
   @UseGuards(AccessTokenGuard, AdminGuard)
+  @Roles(Role.Admin)
   @ApiBearerAuth()
   @ApiOperation({ summary: "Delete a review (Admin)" })
   @ApiParam({ name: "id", description: "Review ID" })

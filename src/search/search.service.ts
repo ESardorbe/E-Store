@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common"
 import { InjectModel } from "@nestjs/mongoose"
 import  { Model } from "mongoose"
 import { Product,  ProductDocument } from "../product/schema/product.schema"
+import { escapeRegex } from "../common/escape-regex"
 import { Category,  CategoryDocument } from "../category/schema/category.schema"
 
 @Injectable()
@@ -21,7 +22,7 @@ export class SearchService {
       }
     }
 
-    const searchRegex = { $regex: query, $options: "i" }
+    const searchRegex = { $regex: escapeRegex(query), $options: "i" }
 
     // Search products
     const products = await this.productModel
